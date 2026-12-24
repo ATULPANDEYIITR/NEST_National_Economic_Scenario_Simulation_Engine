@@ -33,6 +33,20 @@ jobs:
         run: python main.py simulate --format json > /tmp/nest-result.json
       - name: Validate CLI JSON output
         run: python -c "import json; d=json.load(open('/tmp/nest-result.json', encoding='utf-8')); assert len(d['projection']) == d['inputs']['horizon_years']"
+      - name: Smoke test dashboard server
+        run: |
+          python main.py serve --host 127.0.0.1 --port 18765 > /tmp/nest-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18765/api/health > /tmp/nest-health.json; then
+              break
+            fi
+            sleep 1
+          done
+          python -c "import json; health=json.load(open('/tmp/nest-health.json', encoding='utf-8')); assert health['status'] == 'ok'"
+          curl --fail --silent http://127.0.0.1:18765/ > /tmp/nest-dashboard.html
+          grep -q 'NEST' /tmp/nest-dashboard.html
 
   cpp:
     name: C++17 build and smoke test
