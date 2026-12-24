@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nest-economic-simulation-engine"
+version = "1.0.0"
+description = "Transparent national economic scenario simulation engine"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Atul Pandey" }]
+dependencies = []
+
+[tool.setuptools]
+packages = ["nest"]
+py-modules = ["main"]
+
+[tool.setuptools.package-data]
+nest = []

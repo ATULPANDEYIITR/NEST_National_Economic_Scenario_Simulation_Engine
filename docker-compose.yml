@@ -1,0 +1,21 @@
+services:
+  nest:
+    build:
+      context: .
+    image: nest-economic-simulation-engine:local
+    container_name: nest-engine
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      NEST_LOG_LEVEL: INFO
+      NEST_ACCESS_LOG: "0"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped

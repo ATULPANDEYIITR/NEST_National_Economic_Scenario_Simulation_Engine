@@ -1,0 +1,16 @@
+{
+  "initial_gdp_usd_bn": 3500,
+  "initial_debt_to_gdp_pct": 82,
+  "initial_inflation_pct": 4.5,
+  "initial_unemployment_pct": 5,
+  "baseline_real_growth_pct": 6.5,
+  "policy_rate_pct": 6.5,
+  "fiscal_balance_pct_gdp": -5.2,
+  "growth_shock_pp": -2.5,
+  "inflation_shock_pp": 1.2,
+  "fiscal_stimulus_pct_gdp": 0.5,
+  "policy_rate_change_pp": 0.5,
+  "horizon_years": 5,
+  "simulation_runs": 500,
+  "random_seed": 42
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09111f">
+  <meta name="description" content="Explore transparent national economic scenarios, fiscal paths and forecast uncertainty with NEST.">
+  <title>NEST | National Economic Scenario Engine</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="NEST home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">NEST<span class="brand-dot">.</span></span>
+      </a>
+      <div class="topbar-meta">
+        <span class="environment"><span class="live-dot"></span> LOCAL MODEL</span>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="version-label">ENGINE V1.0</span>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <section class="intro-row" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">MACROECONOMIC INTELLIGENCE / 01</p>
+          <h1 id="page-title">National economic<br><span>scenario engine.</span></h1>
+          <p class="intro-copy">A transparent sandbox for testing growth, inflation, monetary policy and public-debt trajectories under changing assumptions.</p>
+        </div>
+        <div class="intro-aside">
+          <div class="model-status"><span class="status-icon">↗</span><div><strong>Scenario workspace</strong><small>Deterministic model + Monte Carlo ranges</small></div></div>
+          <p class="data-note">No external data connection. All projections are generated from the assumptions you provide.</p>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <aside class="control-panel panel" aria-labelledby="assumption-title">
+          <div class="panel-heading">
+            <div><p class="eyebrow">MODEL INPUTS</p><h2 id="assumption-title">Assumptions</h2></div>
+            <span class="step-number">01</span>
+          </div>
+          <form id="scenario-form">
+            <div class="field-group">
+              <label for="initial_gdp_usd_bn">Starting nominal GDP <span>USD billion</span></label>
+              <input id="initial_gdp_usd_bn" name="initial_gdp_usd_bn" type="number" min="1" max="1000000000" step="1" value="3500" required>
+            </div>
+            <div class="field-group">
+              <label for="baseline_real_growth_pct">Baseline real growth <span>%</span></label>
+              <input id="baseline_real_growth_pct" name="baseline_real_growth_pct" type="number" min="-10" max="25" step="0.1" value="6.5" required>
+            </div>
+            <div class="field-group">
+              <label for="initial_inflation_pct">Starting inflation <span>%</span></label>
+              <input id="initial_inflation_pct" name="initial_inflation_pct" type="number" min="-10" max="100" step="0.1" value="4.5" required>
+            </div>
+            <div class="field-group">
+              <label for="initial_debt_to_gdp_pct">Public debt / GDP <span>%</span></label>
+              <input id="initial_debt_to_gdp_pct" name="initial_debt_to_gdp_pct" type="number" min="0" max="500" step="0.1" value="82" required>
+            </div>
+            <div class="field-group">
+              <label for="policy_rate_pct">Policy interest rate <span>%</span></label>
+              <input id="policy_rate_pct" name="policy_rate_pct" type="number" min="0" max="30" step="0.1" value="6.5" required>
+            </div>
+            <div class="field-group">
+              <label for="fiscal_balance_pct_gdp">Fiscal balance <span>% of GDP · negative = deficit</span></label>
+              <input id="fiscal_balance_pct_gdp" name="fiscal_balance_pct_gdp" type="number" min="-50" max="30" step="0.1" value="-5.2" required>
+            </div>
+
+            <details class="advanced-fields">
+              <summary><span>Advanced shocks &amp; policy</span><span class="summary-plus" aria-hidden="true">+</span></summary>
+              <div class="field-group">
+                <label for="growth_shock_pp">Real growth shock <span>percentage points</span></label>
+                <input id="growth_shock_pp" name="growth_shock_pp" type="number" min="-20" max="20" step="0.1" value="0">
+              </div>
+              <div class="field-group">
+                <label for="inflation_shock_pp">Inflation shock <span>percentage points</span></label>
+                <input id="inflation_shock_pp" name="inflation_shock_pp" type="number" min="-20" max="20" step="0.1" value="0">
+              </div>
+              <div class="field-group">
+                <label for="fiscal_stimulus_pct_gdp">Fiscal impulse <span>% of GDP</span></label>
+                <input id="fiscal_stimulus_pct_gdp" name="fiscal_stimulus_pct_gdp" type="number" min="-10" max="20" step="0.1" value="0">
+              </div>
+              <div class="field-group">
+                <label for="policy_rate_change_pp">Policy-rate change <span>percentage points</span></label>
+                <input id="policy_rate_change_pp" name="policy_rate_change_pp" type="number" min="-15" max="15" step="0.1" value="0">
+              </div>
+            </details>
+
+            <div class="settings-row">
+              <div class="field-group compact-field">
+                <label for="horizon_years">Forecast horizon <span>years</span></label>
+                <input id="horizon_years" name="horizon_years" type="number" min="1" max="20" step="1" value="5" required>
+              </div>
+              <div class="field-group compact-field">
+                <label for="simulation_runs">Simulation runs <span>100–5,000</span></label>
+                <input id="simulation_runs" name="simulation_runs" type="number" min="100" max="5000" step="100" value="500" required>
+              </div>
+            </div>
+            <input id="random_seed" name="random_seed" type="hidden" value="42">
+            <div class="preset-row" aria-label="Scenario presets">
+              <button type="button" class="preset-button active" data-preset="base">Base case</button>
+              <button type="button" class="preset-button" data-preset="downside">Downside</button>
+              <button type="button" class="preset-button" data-preset="upside">Upside</button>
+            </div>
+            <button class="run-button" id="run-button" type="submit"><span>Run simulation</span><span aria-hidden="true">↗</span></button>
+            <p class="form-footnote">Inputs are validated locally by the model before results are returned.</p>
+          </form>
+        </aside>
+
+        <section class="results-column" aria-label="Simulation results">
+          <div class="results-heading">
+            <div><p class="eyebrow">LIVE PROJECTION / 02</p><h2>Economic outlook</h2></div>
+            <p class="updated-label" id="updated-label" aria-live="polite">Awaiting first run</p>
+          </div>
+
+          <div class="kpi-grid" aria-live="polite">
+            <article class="kpi-card kpi-primary"><div class="kpi-label">PROJECTED GDP <span>FINAL YEAR</span></div><strong id="kpi-gdp">—</strong><small id="kpi-gdp-note">Nominal · USD billion</small><div class="kpi-sparkline spark-one" aria-hidden="true"></div></article>
+            <article class="kpi-card"><div class="kpi-label">REAL GROWTH <span>AVERAGE</span></div><strong id="kpi-growth">—</strong><small>Annual average</small><div class="kpi-sparkline spark-two" aria-hidden="true"></div></article>
+            <article class="kpi-card"><div class="kpi-label">INFLATION <span>AVERAGE</span></div><strong id="kpi-inflation">—</strong><small>Annual average</small><div class="kpi-sparkline spark-three" aria-hidden="true"></div></article>
+            <article class="kpi-card"><div class="kpi-label">PUBLIC DEBT <span>FINAL YEAR</span></div><strong id="kpi-debt">—</strong><small>Debt as a share of GDP</small><div class="kpi-sparkline spark-four" aria-hidden="true"></div></article>
+          </div>
+
+          <div class="chart-grid">
+            <article class="panel chart-panel">
+              <div class="chart-heading"><div><p class="eyebrow">OUTPUT PATH</p><h3>Nominal GDP trajectory</h3></div><span class="chart-unit">USD BN</span></div>
+              <div id="gdp-chart" class="chart-area"><p class="empty-chart">Run a simulation to generate the GDP path.</p></div>
+              <div class="chart-legend"><span><i class="legend-line legend-gdp"></i>Expected path</span><span><i class="legend-band"></i>5th–95th percentile</span></div>
+            </article>
+            <article class="panel chart-panel">
+              <div class="chart-heading"><div><p class="eyebrow">FISCAL PATH</p><h3>Public debt trajectory</h3></div><span class="chart-unit">% OF GDP</span></div>
+              <div id="debt-chart" class="chart-area"><p class="empty-chart">Run a simulation to generate the debt path.</p></div>
+              <div class="chart-legend"><span><i class="legend-line legend-debt"></i>Expected path</span><span><i class="legend-band"></i>5th–95th percentile</span></div>
+            </article>
+          </div>
+
+          <div class="lower-grid">
+            <article class="panel table-panel">
+              <div class="chart-heading"><div><p class="eyebrow">SCENARIO ANALYSIS</p><h3>Benchmark comparison</h3></div><span class="chart-unit">FINAL YEAR</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Scenario</th><th scope="col">Real growth</th><th scope="col">Inflation</th><th scope="col">Debt / GDP</th></tr></thead>
+                  <tbody id="benchmark-table"><tr><td colspan="4" class="empty-cell">Results will appear after simulation.</td></tr></tbody>
+                </table>
+              </div>
+              <p class="table-note">Downside and upside are standardized shocks applied to the current assumptions, not probability-weighted forecasts.</p>
+            </article>
+            <article class="panel risk-panel">
+              <div class="chart-heading"><div><p class="eyebrow">UNCERTAINTY / MONTE CARLO</p><h3>Risk signals</h3></div><span class="chart-unit" id="run-count">— RUNS</span></div>
+              <div class="risk-metric"><div><span>Chance of a contraction in any year</span><strong id="risk-contraction">—</strong></div><div class="risk-bar"><span id="risk-contraction-bar"></span></div></div>
+              <div class="risk-metric"><div><span>Chance debt ends above starting level</span><strong id="risk-debt">—</strong></div><div class="risk-bar"><span id="risk-debt-bar"></span></div></div>
+              <p class="table-note">Monte Carlo paths use seeded annual growth and inflation disturbances. They describe model uncertainty, not statistical confidence in an official forecast.</p>
+            </article>
+          </div>
+
+          <section class="method-note" aria-label="Model note"><span class="method-icon" aria-hidden="true">i</span><p><strong>Model transparency.</strong> This is a stylized annual model with decaying shocks and seeded stochastic paths. It is intended for scenario exploration and policy discussion, not as investment advice, a national statistical release or an official government forecast.</p></section>
+          <p class="error-message" id="error-message" role="alert" hidden></p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer"><span>© NEST · NATIONAL ECONOMIC SCENARIO SIMULATION ENGINE</span><span>MODEL V1.0 <i aria-hidden="true">/</i> TRANSPARENT BY DESIGN</span></footer>
+  </div>
+</body>
+</html>
