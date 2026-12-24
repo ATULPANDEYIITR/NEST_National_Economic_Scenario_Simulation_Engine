@@ -63,8 +63,11 @@ jobs:
           for path in (root / "agent-transfer").glob("*"):
               path.unlink()
           (root / "agent-transfer").rmdir()
-          helper = root / ".github/workflows/materialize.yml"
-          helper.unlink(missing_ok=True)
+          (root / ".github/workflows/materialize.yml").unlink(missing_ok=True)
+          # The connected GitHub App can update workflow files; the short-lived
+          # GITHUB_TOKEN used for checkout/push cannot. CI is committed separately
+          # through the authenticated GitHub integration after this bootstrap.
+          (root / ".github/workflows/ci.yml").unlink(missing_ok=True)
           PY
       - name: Verify Python application
         run: |
