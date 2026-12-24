@@ -1,0 +1,90 @@
+name: Materialize verified source snapshot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "agent-transfer/**"
+      - ".github/workflows/materialize.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  materialize:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and safely expand source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat agent-transfer/prefix.b64 agent-transfer/part2.b64 agent-transfer/part3.b64 | base64 --decode > nest-source.tar.xz
+          python - <<'PY'
+          import hashlib
+          import pathlib
+          import tarfile
+
+          root = pathlib.Path.cwd().resolve()
+          archive = root / "nest-source.tar.xz"
+          expected = "1a8ddfabca2d9d25c0870c4530fe4be416d7678f952d3280eb52f95afdbb5931"
+          actual = hashlib.sha256(archive.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Snapshot checksum mismatch: {actual}")
+
+          total_size = 0
+          with tarfile.open(archive, "r:xz") as bundle:
+              for member in bundle.getmembers():
+                  name = member.name.removeprefix("./")
+                  if name in ("", "."):
+                      continue
+                  if member.issym() or member.islnk() or not (member.isfile() or member.isdir()):
+                      raise SystemExit(f"Unsupported archive entry: {member.name}")
+                  destination = (root / name).resolve()
+                  destination.relative_to(root)
+                  if member.isfile():
+                      total_size += member.size
+                      if total_size > 2_000_000:
+                          raise SystemExit("Snapshot exceeds the 2 MB extraction limit")
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      source = bundle.extractfile(member)
+                      if source is None:
+                          raise SystemExit(f"Could not read archive entry: {member.name}")
+                      with source, destination.open("wb") as target:
+                          target.write(source.read())
+                  else:
+                      destination.mkdir(parents=True, exist_ok=True)
+
+          archive.unlink()
+          for path in (root / "agent-transfer").glob("*"):
+              path.unlink()
+          (root / "agent-transfer").rmdir()
+          helper = root / ".github/workflows/materialize.yml"
+          helper.unlink(missing_ok=True)
+          PY
+      - name: Verify Python application
+        run: |
+          python -m compileall -q main.py nest tests
+          python -m unittest discover -s tests -v
+          python main.py simulate --input examples/recession_scenario.json --format json > /tmp/nest-smoke.json
+          python -c "import json; p=json.load(open('/tmp/nest-smoke.json')); assert len(p['projection']) == 5"
+      - name: Verify C++ application
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+      - name: Publish ordinary source files
+        run: |
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m "build: materialize verified application source tree"
+            git push origin main
+          fi
