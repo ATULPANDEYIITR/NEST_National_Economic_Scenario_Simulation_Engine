@@ -235,3 +235,5 @@ The existing POST /api/simulate endpoint retains its input contract and adds:
 - debt_sustainability: final-year effective interest, nominal growth, projected and stabilizing fiscal balances, adjustment gap and interpretation.
 
 The GET /api/model-info endpoint now advertises these analysis modules. The Python API and dashboard remain dependency-free at runtime.
+
+Reusable scenario inputs include examples/recession_scenario.json, examples/stagflation_scenario.json and examples/debt_consolidation_scenario.json.

@@ -63,4 +63,4 @@ Branch: feature/nest-1.1-policy-diagnostics
 - Added dashboard sensitivity/fiscal diagnostic panels and browser-side JSON/CSV exports.
 - Bumped application/model versions to 1.1.0 / 1.1 and expanded model-info metadata.
 - Extended Python engine and HTTP API tests; added a Node.js syntax check to CI.
-- The feature branch is intended for review. GitHub Actions results and merge status will be recorded after the remote checks complete.
+- GitHub Actions run 52120129006 completed successfully: Python 3.11, Python 3.12, C++17 build/CTest and Node.js syntax validation all passed. Python compilation, unit/integration tests, CLI JSON output and HTTP/dashboard smoke checks passed in both Python jobs.

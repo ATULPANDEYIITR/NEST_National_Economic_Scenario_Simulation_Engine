@@ -43,4 +43,4 @@
 - [x] Surface sensitivity and debt diagnostics in the browser dashboard.
 - [x] Add client-side JSON and CSV exports without server-side scenario persistence.
 - [x] Extend unit and HTTP integration coverage and validate browser JavaScript syntax in CI.
-- [ ] Confirm the new Python 3.11/3.12, C++17 and Node.js checks on the feature branch before merging.
+- [x] Confirm the new Python 3.11/3.12, C++17 and Node.js checks on the feature branch before merging.
