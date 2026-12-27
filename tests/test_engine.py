@@ -55,6 +55,41 @@ class EngineTests(unittest.TestCase):
         expected = (result["projection"][0]["nominal_gdp_usd_bn"] / 3500.0 - 1.0) * 100.0
         self.assertAlmostEqual(result["summary"]["cumulative_nominal_gdp_change_pct"], expected, places=3)
 
+    def test_sensitivity_analysis_covers_five_policy_drivers(self):
+        result = simulate({"horizon_years": 3, "simulation_runs": 100})
+        sensitivity = result["sensitivity_analysis"]
+        self.assertEqual(len(sensitivity["drivers"]), 5)
+        self.assertEqual(sensitivity["step_size_pp"], 1.0)
+        self.assertIn("final_gdp_change_pct", sensitivity["drivers"][0]["higher"])
+
+    def test_stronger_fiscal_balance_reduces_sensitivity_debt(self):
+        result = simulate({"horizon_years": 4, "simulation_runs": 100})
+        fiscal = next(
+            item for item in result["sensitivity_analysis"]["drivers"]
+            if item["parameter"] == "fiscal_balance_pct_gdp"
+        )
+        self.assertGreater(fiscal["lower"]["final_debt_change_pp"], 0)
+        self.assertLess(fiscal["higher"]["final_debt_change_pp"], 0)
+
+    def test_debt_stabilizing_balance_identity(self):
+        result = simulate({"horizon_years": 3, "simulation_runs": 100})
+        diagnostic = result["debt_sustainability"]
+        final = result["projection"][-1]
+        effective_interest = max(0.0, final["policy_rate_pct"] - 1.25)
+        expected = final["debt_to_gdp_pct"] * (
+            (1 + effective_interest / 100) /
+            (1 + final["nominal_growth_pct"] / 100) - 1
+        )
+        self.assertAlmostEqual(diagnostic["stabilizing_fiscal_balance_pct_gdp"], expected, places=3)
+        self.assertAlmostEqual(
+            diagnostic["adjustment_needed_pct_gdp"],
+            diagnostic["stabilizing_fiscal_balance_pct_gdp"]
+            - diagnostic["projected_fiscal_balance_pct_gdp"], places=3
+        )
+
+    def test_model_version_is_current(self):
+        self.assertEqual(simulate({"simulation_runs": 100})["model_version"], "1.1")
+
     def test_larger_deficit_increases_debt_ratio(self):
         baseline = simulate({"horizon_years": 1, "simulation_runs": 100})["projection"][0]
         deficit = simulate(

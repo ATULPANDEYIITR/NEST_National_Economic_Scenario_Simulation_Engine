@@ -69,3 +69,30 @@ h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.025em; }h2 { font-size: 
 @media (max-width: 820px) { .app-shell { padding: 0 20px; }.main-layout { padding-top: 38px; }.intro-row { align-items: start; flex-direction: column; }.intro-aside { width: min(100%, 430px); }.workspace-grid { grid-template-columns: 1fr; }.control-panel { position: static; }.control-panel form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }.panel-heading, .advanced-fields, .settings-row, .preset-row, .run-button, .form-footnote { grid-column: 1 / -1; }.advanced-fields .field-group { margin-top: 5px; }.chart-grid { grid-template-columns: 1fr; }.lower-grid { grid-template-columns: 1fr; } }
 @media (max-width: 540px) { .app-shell { padding: 0 14px; }.topbar { min-height: 66px; }.topbar-meta { gap: 9px; font-size: 8px; }.version-label { display: none; }.intro-row { margin-bottom: 27px; }.intro-copy { font-size: 12px; }.control-panel form { grid-template-columns: 1fr; }.panel-heading, .advanced-fields, .settings-row, .preset-row, .run-button, .form-footnote { grid-column: auto; }.kpi-grid { gap: 8px; }.kpi-card { padding: 12px 10px; min-height: 110px; }.kpi-card strong { font-size: 21px; }.kpi-label { font-size: 7px; }.results-heading { align-items: start; flex-direction: column; gap: 4px; }.chart-panel, .table-panel, .risk-panel { padding-left: 12px; padding-right: 12px; }.footer { flex-direction: column; font-size: 7px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+
+/* NEST 1.1 analysis and export controls */
+.result-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.result-actions .updated-label { margin: 0 5px 0 0; }
+.export-button { border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 10px; color: var(--text); background: rgba(141,160,184,.08); font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+.export-button:hover:not(:disabled) { border-color: var(--mint); background: rgba(117,224,193,.09); }
+.export-button:disabled { opacity: .42; cursor: not-allowed; }
+.insight-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 11px; margin-top: 11px; }
+.insight-panel { min-width: 0; padding: 17px 16px 14px; }
+.insight-table { white-space: normal; }
+.insight-table td { font-size: 9px; line-height: 1.5; vertical-align: top; }
+.insight-table td:first-child { min-width: 112px; }
+.fiscal-status-row { margin: 18px 0 13px; }
+.fiscal-status { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 5px; padding: 5px 8px; color: var(--text); background: rgba(141,160,184,.08); font-size: 9px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.fiscal-status[data-state="adjustment_required"] { border-color: rgba(239,174,104,.38); color: var(--amber); background: rgba(239,174,104,.08); }
+.fiscal-status[data-state="buffer_available"] { border-color: rgba(117,224,193,.35); color: var(--mint); background: rgba(117,224,193,.07); }
+.fiscal-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.fiscal-metric { min-width: 0; border: 1px solid var(--border); border-radius: 7px; padding: 10px; background: rgba(8,17,31,.24); }
+.fiscal-metric span { display: block; color: var(--muted-soft); font-size: 8px; line-height: 1.4; }
+.fiscal-metric strong { display: block; margin-top: 6px; color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; }
+.fiscal-metric-wide { grid-column: 1 / -1; }
+@media (max-width: 820px) {
+  .result-actions { justify-content: flex-start; }
+  .result-actions .updated-label { flex-basis: 100%; }
+  .insight-grid { grid-template-columns: 1fr; }
+}

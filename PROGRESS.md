@@ -52,3 +52,15 @@ The initial bootstrap attempt passed the tests but its runner token could not pu
 - Live deployment: no existing hosting target or deployment credentials were available. The repository includes a container deployment starting point; no live URL is claimed.
 - Fresh checkout: GitHub Actions checked out the repository remotely and ran the application checks. A direct local `git clone` from this environment remains blocked by DNS.
 - The economic model is stylized and not empirically calibrated to a particular country or official dataset. The C++ runner is a deterministic subset rather than a bit-for-bit mirror of the Python Monte Carlo engine.
+
+
+## Version 1.1 development branch — 2026-12-27
+
+Branch: feature/nest-1.1-policy-diagnostics
+
+- Added local sensitivity diagnostics for baseline real growth, inflation shock, fiscal balance, policy-rate change and fiscal stimulus.
+- Added an algebraic debt-stabilizing fiscal balance calculation using final-year effective interest and nominal GDP growth.
+- Added dashboard sensitivity/fiscal diagnostic panels and browser-side JSON/CSV exports.
+- Bumped application/model versions to 1.1.0 / 1.1 and expanded model-info metadata.
+- Extended Python engine and HTTP API tests; added a Node.js syntax check to CI.
+- The feature branch is intended for review. GitHub Actions results and merge status will be recorded after the remote checks complete.

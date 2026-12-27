@@ -12,7 +12,7 @@ import random
 from dataclasses import asdict
 from typing import Any, Sequence
 
-from .validation import validate_inputs
+from .validation import LIMITS, validate_inputs
 
 INFLATION_ANCHOR_PCT = 4.0
 NEUTRAL_POLICY_RATE_PCT = 5.0
@@ -197,19 +197,123 @@ def _benchmark_inputs(inputs: dict[str, int | float], name: str) -> dict[str, in
     return adjusted
 
 
+
+SENSITIVITY_DRIVERS = (
+    ("baseline_real_growth_pct", "Baseline real growth"),
+    ("inflation_shock_pp", "Inflation shock"),
+    ("fiscal_balance_pct_gdp", "Fiscal balance"),
+    ("policy_rate_change_pp", "Policy-rate change"),
+    ("fiscal_stimulus_pct_gdp", "Fiscal stimulus"),
+)
+
+
+def _sensitivity_analysis(
+    inputs: dict[str, int | float], baseline_summary: dict[str, float]
+) -> dict[str, Any]:
+    """Measure local one-point input changes against the deterministic baseline."""
+    results: list[dict[str, Any]] = []
+    initial_gdp = float(inputs["initial_gdp_usd_bn"])
+    for parameter, label in SENSITIVITY_DRIVERS:
+        lower_bound, upper_bound = LIMITS[parameter]
+        current = float(inputs[parameter])
+        variants: dict[str, dict[str, float]] = {}
+        for direction, requested_delta in (("lower", -1.0), ("higher", 1.0)):
+            candidate = min(upper_bound, max(lower_bound, current + requested_delta))
+            adjusted = dict(inputs)
+            adjusted[parameter] = candidate
+            summary = _summary(_project(adjusted), initial_gdp)
+            variants[direction] = {
+                "input_value": round(candidate, 3),
+                "input_delta": round(candidate - current, 3),
+                "final_gdp_change_pct": round(
+                    (summary["final_nominal_gdp_usd_bn"]
+                     / baseline_summary["final_nominal_gdp_usd_bn"] - 1.0) * 100.0,
+                    3,
+                ),
+                "final_debt_change_pp": round(
+                    summary["final_debt_to_gdp_pct"] - baseline_summary["final_debt_to_gdp_pct"], 3
+                ),
+                "average_real_growth_change_pp": round(
+                    summary["average_real_growth_pct"] - baseline_summary["average_real_growth_pct"], 3
+                ),
+                "average_inflation_change_pp": round(
+                    summary["average_inflation_pct"] - baseline_summary["average_inflation_pct"], 3
+                ),
+            }
+        results.append({"parameter": parameter, "label": label, "unit": "percentage points",
+                        "lower": variants["lower"], "higher": variants["higher"]})
+    return {
+        "method": "One-at-a-time deterministic perturbation around the submitted assumptions.",
+        "step_size_pp": 1.0, "baseline": baseline_summary, "drivers": results,
+    }
+
+
+def _debt_sustainability(final_projection: dict[str, float | int]) -> dict[str, Any]:
+    """Estimate the fiscal balance consistent with a stable next-period debt ratio."""
+    debt = float(final_projection["debt_to_gdp_pct"])
+    nominal_growth = float(final_projection["nominal_growth_pct"])
+    effective_interest = max(
+        0.0, float(final_projection["policy_rate_pct"]) - EFFECTIVE_INTEREST_SPREAD_PP
+    )
+    growth_factor = 1.0 + nominal_growth / 100.0
+    interest_factor = 1.0 + effective_interest / 100.0
+    stabilizing_balance = debt * (interest_factor / growth_factor - 1.0)
+    projected_balance = float(final_projection["fiscal_balance_pct_gdp"])
+    adjustment_needed = stabilizing_balance - projected_balance
+    if adjustment_needed > 0.1:
+        assessment = "adjustment_required"
+        interpretation = (
+            "The fiscal balance would need to improve by "
+            f"{adjustment_needed:.2f} percentage points of GDP to stabilize the "
+            "debt ratio in the next period under the final-year model assumptions."
+        )
+    elif adjustment_needed < -0.1:
+        assessment = "buffer_available"
+        interpretation = (
+            "The projected fiscal balance is stronger than the model-implied "
+            f"stabilizing balance by {-adjustment_needed:.2f} percentage points "
+            "of GDP under the final-year assumptions."
+        )
+    else:
+        assessment = "approximately_stable"
+        interpretation = (
+            "The projected fiscal balance is close to the model-implied balance "
+            "that stabilizes the debt ratio in the next period."
+        )
+    return {
+        "year": int(final_projection["year"]),
+        "effective_interest_rate_pct": round(effective_interest, 3),
+        "nominal_growth_pct": round(nominal_growth, 3),
+        "projected_fiscal_balance_pct_gdp": round(projected_balance, 3),
+        "stabilizing_fiscal_balance_pct_gdp": round(stabilizing_balance, 3),
+        "adjustment_needed_pct_gdp": round(adjustment_needed, 3),
+        "assessment": assessment, "interpretation": interpretation,
+        "method": (
+            "Debt-stabilizing fiscal balance = debt ratio × "
+            "((1 + effective interest rate) / (1 + nominal GDP growth) − 1). "
+            "This is a one-period diagnostic, not a calibrated debt forecast."
+        ),
+    }
+
+
 def simulate(payload: Any) -> dict[str, Any]:
     """Run the deterministic projection, uncertainty analysis and benchmarks."""
     inputs = validate_inputs(payload)
     projection = _project(inputs)
+    baseline_summary = _summary(projection, float(inputs["initial_gdp_usd_bn"]))
+    sensitivity = _sensitivity_analysis(inputs, baseline_summary)
+    debt_sustainability = _debt_sustainability(projection[-1])
     benchmarks: dict[str, dict[str, float]] = {}
     for name in ("baseline", "downside", "upside"):
         benchmark_projection = _project(_benchmark_inputs(inputs, name))
         benchmarks[name] = _summary(benchmark_projection, float(inputs["initial_gdp_usd_bn"]))
 
     return {
-        "model_version": "1.0",
+        "model_version": "1.1",
         "inputs": inputs,
-        "summary": _summary(projection, float(inputs["initial_gdp_usd_bn"])),
+        "summary": baseline_summary,
+        "sensitivity_analysis": sensitivity,
+        "debt_sustainability": debt_sustainability,
         "projection": projection,
         "monte_carlo": _monte_carlo(inputs),
         "benchmarks": benchmarks,

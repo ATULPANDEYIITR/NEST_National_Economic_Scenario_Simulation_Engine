@@ -72,6 +72,7 @@ def make_handler(web_root: Path = WEB_ROOT) -> type[BaseHTTPRequestHandler]:
                         "max_horizon_years": 20,
                         "simulation_runs": {"min": 100, "max": 5000},
                         "data_policy": "No external data sources; requests are processed in memory.",
+                        "analysis_features": ["deterministic projections", "seeded Monte Carlo uncertainty bands", "one-at-a-time policy sensitivity analysis", "debt-stabilizing fiscal balance diagnostic"],
                     },
                 )
                 return
