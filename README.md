@@ -197,3 +197,43 @@ For a production deployment, terminate TLS at a trusted reverse proxy or managed
 ## License
 
 No license is currently declared in this repository. All rights are reserved by default unless the repository owner adds a license.
+
+
+## Version 1.1 analysis capabilities
+
+NEST 1.1 adds two deterministic diagnostics to each successful simulation response.
+
+### Policy sensitivity analysis
+
+The sensitivity module changes five inputs independently by one percentage point in either direction, subject to each input's documented validation limits:
+
+- Baseline real growth
+- Inflation shock
+- Fiscal balance
+- Policy-rate change
+- Fiscal stimulus
+
+For every input change, NEST reports the relative change in final nominal GDP, the percentage-point change in final debt / GDP, and the changes in average real growth and inflation. This is a local, one-at-a-time sensitivity check. It does not estimate causal effects, parameter uncertainty or interactions between multiple simultaneous changes.
+
+### Debt-stabilizing fiscal balance
+
+The final-year diagnostic calculates the fiscal balance implied by a stable next-period debt ratio, using the model's effective interest rate and nominal GDP growth:
+
+stabilizing balance = debt ratio × ((1 + effective interest rate) / (1 + nominal GDP growth) − 1)
+
+The difference between this balance and the projected fiscal balance is reported as the fiscal improvement needed (or buffer available), in percentage points of GDP. It is a one-period arithmetic diagnostic under the model assumptions, not a debt sustainability assessment for a real government and not a fiscal-policy recommendation.
+
+### Dashboard exports
+
+After a successful run, use **Export CSV** to download annual projection rows or **Export JSON** to download the complete response, including assumptions, benchmarks, Monte Carlo bands and diagnostics. Export is performed in the browser; scenario files are not uploaded or stored by the server.
+
+### Updated API response
+
+The existing POST /api/simulate endpoint retains its input contract and adds:
+
+- sensitivity_analysis: five one-at-a-time driver comparisons against the submitted baseline.
+- debt_sustainability: final-year effective interest, nominal growth, projected and stabilizing fiscal balances, adjustment gap and interpretation.
+
+The GET /api/model-info endpoint now advertises these analysis modules. The Python API and dashboard remain dependency-free at runtime.
+
+Reusable scenario inputs include examples/recession_scenario.json, examples/stagflation_scenario.json and examples/debt_consolidation_scenario.json.

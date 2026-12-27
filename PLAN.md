@@ -34,3 +34,13 @@
 - Existing repository visibility and licensing are left unchanged.
 - Direct pushes were fast-forward only. No branch protection was bypassed; the temporary GitHub Actions token's workflow permission restriction was handled by publishing the workflow through the authenticated GitHub integration.
 - No paid hosting or external service was introduced. A Docker deployment starting point is present, but no live deployment was attempted without an existing target and credentials.
+
+
+## Version 1.1 extension
+
+- [x] Add bounded one-at-a-time sensitivity analysis for five policy drivers.
+- [x] Add the debt-stabilizing fiscal balance identity and adjustment-gap diagnostic.
+- [x] Surface sensitivity and debt diagnostics in the browser dashboard.
+- [x] Add client-side JSON and CSV exports without server-side scenario persistence.
+- [x] Extend unit and HTTP integration coverage and validate browser JavaScript syntax in CI.
+- [x] Confirm the new Python 3.11/3.12, C++17 and Node.js checks on the feature branch before merging.

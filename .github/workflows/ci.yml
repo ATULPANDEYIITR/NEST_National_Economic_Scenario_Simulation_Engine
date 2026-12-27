@@ -60,3 +60,17 @@ jobs:
         run: cmake --build build --config Release --parallel 2
       - name: Run CTest
         run: ctest --test-dir build --output-on-failure
+
+
+  web:
+    name: Browser JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate dashboard JavaScript syntax
+        run: node --check web/app.js

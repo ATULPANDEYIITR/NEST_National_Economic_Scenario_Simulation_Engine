@@ -4,6 +4,7 @@ const form = document.querySelector("#scenario-form");
 const runButton = document.querySelector("#run-button");
 const errorMessage = document.querySelector("#error-message");
 const updatedLabel = document.querySelector("#updated-label");
+let lastSimulation = null;
 const numberFields = [
   "initial_gdp_usd_bn", "initial_debt_to_gdp_pct", "initial_inflation_pct",
   "baseline_real_growth_pct", "policy_rate_pct",
@@ -100,6 +101,82 @@ function renderBenchmarks(benchmarks) {
   }
 }
 
+
+function formatSigned(value, digits = 1) {
+  const number = Number(value);
+  return (number > 0 ? "+" : "") + formatNumber(number, digits);
+}
+
+function renderSensitivity(analysis) {
+  const body = document.getElementById("sensitivity-table");
+  body.replaceChildren();
+  for (const driver of analysis.drivers) {
+    const row = document.createElement("tr");
+    const label = document.createElement("td");
+    label.textContent = driver.label;
+    row.append(label);
+    for (const outcome of [driver.lower, driver.higher]) {
+      const cell = document.createElement("td");
+      const inputDirection = formatSigned(outcome.input_delta) + " pp";
+      cell.textContent =
+        inputDirection + " · GDP " + formatSigned(outcome.final_gdp_change_pct) +
+        "% · Debt " + formatSigned(outcome.final_debt_change_pp) + " pp";
+      row.append(cell);
+    }
+    body.append(row);
+  }
+}
+
+function renderFiscalSustainability(diagnostic) {
+  const labels = {
+    adjustment_required: "Adjustment required",
+    buffer_available: "Fiscal buffer",
+    approximately_stable: "Approximately stable"
+  };
+  setText("fiscal-status", labels[diagnostic.assessment] || "Diagnostic available");
+  setText("projected-balance", formatSigned(diagnostic.projected_fiscal_balance_pct_gdp) + "% GDP");
+  setText("stabilizing-balance", formatSigned(diagnostic.stabilizing_fiscal_balance_pct_gdp) + "% GDP");
+  setText("fiscal-adjustment", formatSigned(diagnostic.adjustment_needed_pct_gdp) + " pp GDP");
+  setText("fiscal-interpretation", diagnostic.interpretation);
+  document.getElementById("fiscal-status").dataset.state = diagnostic.assessment;
+}
+
+function downloadFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportSimulationJson() {
+  if (!lastSimulation) return;
+  downloadFile(
+    "nest-simulation.json",
+    JSON.stringify(lastSimulation, null, 2) + "\n",
+    "application/json;charset=utf-8"
+  );
+}
+
+function exportProjectionCsv() {
+  if (!lastSimulation) return;
+  const columns = [
+    "year", "real_growth_pct", "inflation_pct", "nominal_growth_pct",
+    "nominal_gdp_usd_bn", "debt_to_gdp_pct", "fiscal_balance_pct_gdp",
+    "policy_rate_pct", "unemployment_pct"
+  ];
+  const rows = [columns.join(",")];
+  for (const projection of lastSimulation.projection) {
+    rows.push(columns.map(column => String(projection[column])).join(","));
+  }
+  downloadFile("nest-projection.csv", rows.join("\n") + "\n", "text/csv;charset=utf-8");
+}
+
+
 function renderResults(result) {
   const summary = result.summary;
   const monteCarlo = result.monte_carlo;
@@ -113,6 +190,11 @@ function renderResults(result) {
   renderChart("gdp-chart", result.projection, monteCarlo.bands, "nominal_gdp_usd_bn", "gdp_p05_usd_bn", "gdp_p95_usd_bn", "#75e0c1", "USD bn", "Nominal GDP projection with Monte Carlo percentile range");
   renderChart("debt-chart", result.projection, monteCarlo.bands, "debt_to_gdp_pct", "debt_p05_pct", "debt_p95_pct", "#8ab8ff", "% of GDP", "Public debt to GDP projection with Monte Carlo percentile range");
   renderBenchmarks(result.benchmarks);
+  renderSensitivity(result.sensitivity_analysis);
+  renderFiscalSustainability(result.debt_sustainability);
+  lastSimulation = result;
+  document.getElementById("export-csv").disabled = false;
+  document.getElementById("export-json").disabled = false;
 
   const contraction = monteCarlo.probability_any_year_contraction_pct;
   const debtIncrease = monteCarlo.probability_debt_ratio_above_start_pct;
@@ -151,6 +233,8 @@ async function runSimulation(event) {
 }
 
 form.addEventListener("submit", runSimulation);
+document.getElementById("export-csv").addEventListener("click", exportProjectionCsv);
+document.getElementById("export-json").addEventListener("click", exportSimulationJson);
 document.querySelectorAll("[data-preset]").forEach(button => {
   button.addEventListener("click", () => {
     const preset = presets[button.dataset.preset];

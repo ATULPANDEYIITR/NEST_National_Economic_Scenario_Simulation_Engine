@@ -1,0 +1,16 @@
+{
+  "initial_gdp_usd_bn": 3500,
+  "initial_debt_to_gdp_pct": 95,
+  "initial_inflation_pct": 4.2,
+  "initial_unemployment_pct": 5.8,
+  "baseline_real_growth_pct": 6.0,
+  "policy_rate_pct": 6.0,
+  "fiscal_balance_pct_gdp": -2.5,
+  "growth_shock_pp": 0.25,
+  "inflation_shock_pp": 0,
+  "fiscal_stimulus_pct_gdp": -0.5,
+  "policy_rate_change_pp": 0,
+  "horizon_years": 10,
+  "simulation_runs": 1000,
+  "random_seed": 2028
+}

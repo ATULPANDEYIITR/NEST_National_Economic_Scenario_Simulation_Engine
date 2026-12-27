@@ -59,6 +59,9 @@ class ServerTests(unittest.TestCase):
         status, headers, body = self.request("GET", "/api/health")
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["status"], "ok")
+        info_status, _, info_body = self.request("GET", "/api/model-info")
+        self.assertEqual(info_status, 200)
+        self.assertIn("debt-stabilizing fiscal balance diagnostic", json.loads(info_body)["analysis_features"])
         header_map = dict(headers)
         self.assertEqual(header_map["X-Content-Type-Options"], "nosniff")
         self.assertEqual(header_map["X-Frame-Options"], "DENY")
@@ -70,7 +73,10 @@ class ServerTests(unittest.TestCase):
             {"Content-Type": "application/json"},
         )
         self.assertEqual(status, 200)
-        self.assertEqual(len(json.loads(body)["projection"]), 2)
+        result = json.loads(body)
+        self.assertEqual(len(result["projection"]), 2)
+        self.assertEqual(len(result["sensitivity_analysis"]["drivers"]), 5)
+        self.assertIn("debt_sustainability", result)
 
     def test_rejects_unknown_input(self):
         status, _, body = self.request(

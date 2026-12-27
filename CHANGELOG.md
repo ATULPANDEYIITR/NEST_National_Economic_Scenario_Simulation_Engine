@@ -2,6 +2,18 @@
 
 All notable project changes are documented here.
 
+## [1.1.0] - 2026-12-27
+
+### Added
+- One-at-a-time sensitivity analysis for baseline growth, inflation shocks, fiscal balance, policy-rate changes and fiscal stimulus.
+- A final-year debt-stabilizing fiscal balance diagnostic with an explicit one-period interpretation and adjustment gap.
+- Dashboard tables for policy-driver impacts and fiscal sustainability diagnostics.
+- Browser-side JSON and annual-projection CSV exports.
+- API model-info capability metadata and Node.js syntax validation in CI.
+
+### Notes
+- The diagnostics are conditional on the stylized model and are not official forecasts, causal estimates or real-world fiscal advice.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

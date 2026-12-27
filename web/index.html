@@ -19,7 +19,7 @@
       <div class="topbar-meta">
         <span class="environment"><span class="live-dot"></span> LOCAL MODEL</span>
         <span class="topbar-divider" aria-hidden="true"></span>
-        <span class="version-label">ENGINE V1.0</span>
+        <span class="version-label">ENGINE V1.1</span>
       </div>
     </header>
 
@@ -112,7 +112,11 @@
         <section class="results-column" aria-label="Simulation results">
           <div class="results-heading">
             <div><p class="eyebrow">LIVE PROJECTION / 02</p><h2>Economic outlook</h2></div>
-            <p class="updated-label" id="updated-label" aria-live="polite">Awaiting first run</p>
+            <div class="result-actions">
+              <p class="updated-label" id="updated-label" aria-live="polite">Awaiting first run</p>
+              <button class="export-button" id="export-csv" type="button" disabled>Export CSV</button>
+              <button class="export-button" id="export-json" type="button" disabled>Export JSON</button>
+            </div>
           </div>
 
           <div class="kpi-grid" aria-live="polite">
@@ -154,13 +158,37 @@
             </article>
           </div>
 
+
+          <div class="insight-grid">
+            <article class="panel insight-panel">
+              <div class="chart-heading"><div><p class="eyebrow">LOCAL SENSITIVITY / 03</p><h3>Policy driver impact</h3></div><span class="chart-unit">±1 PP INPUT</span></div>
+              <p class="table-note">One-at-a-time deterministic changes around the submitted assumptions. GDP is shown as a percentage change from baseline; debt is shown in percentage points.</p>
+              <div class="table-wrap">
+                <table class="insight-table">
+                  <thead><tr><th scope="col">Driver</th><th scope="col">Lower input</th><th scope="col">Higher input</th></tr></thead>
+                  <tbody id="sensitivity-table"><tr><td colspan="3" class="empty-cell">Sensitivity results will appear after simulation.</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+            <article class="panel insight-panel">
+              <div class="chart-heading"><div><p class="eyebrow">FISCAL SUSTAINABILITY / 04</p><h3>Debt-stabilizing balance</h3></div><span class="chart-unit">FINAL YEAR</span></div>
+              <div class="fiscal-status-row"><span class="fiscal-status" id="fiscal-status">Awaiting simulation</span></div>
+              <div class="fiscal-metrics">
+                <div class="fiscal-metric"><span>Projected fiscal balance</span><strong id="projected-balance">—</strong></div>
+                <div class="fiscal-metric"><span>Debt-stabilizing balance</span><strong id="stabilizing-balance">—</strong></div>
+                <div class="fiscal-metric fiscal-metric-wide"><span>Fiscal improvement required</span><strong id="fiscal-adjustment">—</strong></div>
+              </div>
+              <p class="table-note" id="fiscal-interpretation">The diagnostic compares the final-year fiscal balance with the balance implied by the model's effective interest rate and nominal GDP growth. It is a one-period diagnostic, not a debt forecast.</p>
+            </article>
+          </div>
+
           <section class="method-note" aria-label="Model note"><span class="method-icon" aria-hidden="true">i</span><p><strong>Model transparency.</strong> This is a stylized annual model with decaying shocks and seeded stochastic paths. It is intended for scenario exploration and policy discussion, not as investment advice, a national statistical release or an official government forecast.</p></section>
           <p class="error-message" id="error-message" role="alert" hidden></p>
         </section>
       </div>
     </main>
 
-    <footer class="footer"><span>© NEST · NATIONAL ECONOMIC SCENARIO SIMULATION ENGINE</span><span>MODEL V1.0 <i aria-hidden="true">/</i> TRANSPARENT BY DESIGN</span></footer>
+    <footer class="footer"><span>© NEST · NATIONAL ECONOMIC SCENARIO SIMULATION ENGINE</span><span>MODEL V1.1 <i aria-hidden="true">/</i> TRANSPARENT BY DESIGN</span></footer>
   </div>
 </body>
 </html>
